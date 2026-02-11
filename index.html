@@ -1,0 +1,1710 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ИнфоКвест 4 — игра по информатике</title>
+  <style>
+    :root{
+      --bg1:#e8f5ff;
+      --bg2:#cfeaff;
+      --card:#ffffff;
+      --ink:#08324a;
+      --muted:#2c6b8c;
+      --blue1:#1b86c7;
+      --blue2:#0f5f96;
+      --good:#0a8f5b;
+      --bad:#c0263b;
+      --warn:#c97b00;
+      --shadow:0 10px 30px rgba(8,50,74,.12);
+      --radius:18px;
+      --radius2:24px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--ink);
+      background: radial-gradient(1200px 600px at 20% 0%, var(--bg2), transparent 60%),
+                  radial-gradient(1200px 600px at 80% 0%, #bfe6ff, transparent 60%),
+                  linear-gradient(180deg, var(--bg1), #f7fbff);
+      min-height:100vh;
+    }
+
+    header{
+      position:sticky;
+      top:0;
+      z-index:20;
+      backdrop-filter: blur(10px);
+      background: rgba(232,245,255,.75);
+      border-bottom:1px solid rgba(15,95,150,.15);
+    }
+
+    .wrap{max-width:1100px;margin:0 auto;padding:16px 18px}
+    .top{
+      display:flex;
+      gap:14px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+    }
+
+    .brand{
+      display:flex;gap:12px;align-items:center;
+    }
+
+    .logo{
+      width:44px;height:44px;border-radius:14px;
+      background: linear-gradient(135deg, var(--blue1), #6fd3ff);
+      box-shadow: var(--shadow);
+      display:grid;place-items:center;
+      color:white;font-weight:900;
+    }
+
+    .brand h1{font-size:18px;margin:0;line-height:1.2}
+    .brand p{margin:0;color:var(--muted);font-size:13px}
+
+    .hud{
+      display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+    }
+
+    .pill{
+      display:flex;gap:8px;align-items:center;
+      background: rgba(255,255,255,.8);
+      border:1px solid rgba(15,95,150,.18);
+      border-radius: 999px;
+      padding:8px 12px;
+      box-shadow: 0 6px 18px rgba(8,50,74,.08);
+      font-size:13px;
+      color:var(--ink);
+    }
+    .pill b{font-variant-numeric: tabular-nums}
+    .pill .tag{font-weight:700;color:var(--blue2)}
+
+    .btn{
+      border:0;
+      background: linear-gradient(135deg, var(--blue1), var(--blue2));
+      color:white;
+      padding:10px 14px;
+      border-radius: 14px;
+      cursor:pointer;
+      box-shadow: var(--shadow);
+      font-weight:700;
+      transition: transform .06s ease;
+    }
+    .btn:active{transform: translateY(1px)}
+    .btn.ghost{
+      background: rgba(255,255,255,.9);
+      color: var(--blue2);
+      border:1px solid rgba(15,95,150,.25);
+      box-shadow: 0 8px 22px rgba(8,50,74,.10);
+    }
+
+    main{padding:18px}
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:16px;
+    }
+
+    @media (max-width: 920px){
+      .grid{grid-template-columns:1fr}
+    }
+
+    .card{
+      background: rgba(255,255,255,.88);
+      border:1px solid rgba(15,95,150,.18);
+      border-radius: var(--radius2);
+      box-shadow: var(--shadow);
+      padding:16px;
+    }
+
+    .card h2{margin:0 0 10px;font-size:18px}
+    .sub{color:var(--muted);font-size:13px;margin:0 0 12px}
+
+    .progress{
+      width:100%;height:12px;border-radius:999px;
+      background: rgba(15,95,150,.12);
+      overflow:hidden;
+    }
+    .progress > div{
+      height:100%;
+      background: linear-gradient(90deg, #6fd3ff, var(--blue1), var(--blue2));
+      width:0%;
+      transition: width .25s ease;
+    }
+
+    .levelLine{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+
+    .kpi{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+    .badge{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:8px 10px;
+      border-radius: 14px;
+      border:1px solid rgba(15,95,150,.18);
+      background: rgba(232,245,255,.75);
+      color: var(--blue2);
+      font-weight:700;
+      font-size:13px;
+    }
+
+    .quizBox{margin-top:12px}
+
+    .q{
+      background: rgba(232,245,255,.7);
+      border:1px solid rgba(15,95,150,.18);
+      border-radius: var(--radius);
+      padding:12px;
+    }
+    .q h3{margin:0 0 8px;font-size:16px}
+    .q .meta{color:var(--muted);font-size:12px;margin-bottom:10px}
+
+    .answers{display:grid;gap:8px;margin-top:10px}
+
+    .ans{
+      display:flex;align-items:flex-start;gap:10px;
+      padding:10px 12px;
+      border-radius: 14px;
+      border:1px solid rgba(15,95,150,.20);
+      background: rgba(255,255,255,.9);
+      cursor:pointer;
+      transition: transform .06s ease, background .12s ease;
+      user-select:none;
+    }
+    .ans:hover{transform: translateY(-1px)}
+    .ans.correct{border-color: rgba(10,143,91,.45); background: rgba(10,143,91,.10)}
+    .ans.wrong{border-color: rgba(192,38,59,.45); background: rgba(192,38,59,.10)}
+    .ans .bubble{
+      width:24px;height:24px;border-radius: 10px;
+      display:grid;place-items:center;
+      background: rgba(15,95,150,.12);
+      color: var(--blue2);
+      font-weight:900;
+      flex:0 0 auto;
+    }
+
+    .feedback{
+      margin-top:10px;
+      padding:10px 12px;
+      border-radius: 14px;
+      border:1px dashed rgba(15,95,150,.35);
+      background: rgba(255,255,255,.7);
+      color: var(--ink);
+      display:none;
+    }
+
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:12px}
+
+    .mini{
+      border-radius: var(--radius2);
+      border:1px solid rgba(15,95,150,.18);
+      background: rgba(255,255,255,.85);
+      padding:12px;
+      margin-top:12px;
+    }
+
+    .mini h3{margin:0 0 10px;font-size:15px}
+
+    .code{
+      font-family: var(--mono);
+      background: rgba(8,50,74,.06);
+      border:1px solid rgba(8,50,74,.10);
+      border-radius: 14px;
+      padding:10px;
+      overflow:auto;
+      white-space: pre;
+      font-size:12.5px;
+    }
+
+    .inputRow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+    input[type="text"], input[type="number"], select{
+      padding:10px 12px;
+      border-radius: 14px;
+      border:1px solid rgba(15,95,150,.25);
+      background: rgba(255,255,255,.95);
+      min-width: 220px;
+      outline:none;
+      color: var(--ink);
+    }
+
+    .hint{
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    .list{
+      display:grid;gap:8px;margin-top:10px
+    }
+
+    .chip{
+      display:inline-flex;gap:8px;align-items:center;
+      border:1px solid rgba(15,95,150,.20);
+      background: rgba(232,245,255,.75);
+      border-radius: 999px;
+      padding:8px 10px;
+      cursor:grab;
+      user-select:none;
+      font-weight:700;
+      color: var(--blue2);
+    }
+
+    .dropzone{
+      border:2px dashed rgba(15,95,150,.35);
+      border-radius: var(--radius2);
+      padding:12px;
+      background: rgba(255,255,255,.65);
+      min-height: 56px;
+      display:flex;gap:8px;flex-wrap:wrap;align-items:center;
+    }
+
+    .toast{
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      z-index: 50;
+      background: rgba(255,255,255,.92);
+      border:1px solid rgba(15,95,150,.20);
+      border-radius: 18px;
+      padding:12px 14px;
+      box-shadow: var(--shadow);
+      max-width: 340px;
+      display:none;
+    }
+
+    .toast b{color: var(--blue2)}
+
+    .small{font-size:12px;color:var(--muted)}
+
+    .side h3{margin:0 0 10px;font-size:15px}
+
+    .map{
+      display:grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap:10px;
+    }
+
+    .node{
+      padding:12px;
+      border-radius: var(--radius2);
+      border:1px solid rgba(15,95,150,.18);
+      background: rgba(232,245,255,.55);
+      display:flex;gap:10px;align-items:flex-start;justify-content:space-between;
+    }
+
+    .node.locked{opacity:.55;filter: grayscale(.25)}
+    .node.done{background: rgba(10,143,91,.10); border-color: rgba(10,143,91,.25)}
+
+    .node .title{font-weight:900}
+    .node .desc{font-size:12px;color:var(--muted);margin-top:4px}
+
+    .node .stars{font-size:14px;color:var(--blue2)}
+
+    .footer{
+      margin-top:14px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    .mutedBox{
+      background: rgba(255,255,255,.70);
+      border:1px solid rgba(15,95,150,.18);
+      border-radius: var(--radius2);
+      padding:12px;
+      color:var(--muted);
+      font-size:12.5px;
+    }
+
+    .sep{height:1px;background: rgba(15,95,150,.15);margin:12px 0}
+
+    .sr{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="wrap top">
+    <div class="brand">
+      <div class="logo">4</div>
+      <div>
+        <h1>ИнфоКвест 🔥Информатика 🔥 4 класс 🔥 Устаза Хадия </h1>
+     
+      </div>
+    </div>
+
+    <div class="hud">
+      <div class="pill"><span class="tag">Уровень</span> <b id="hudLevel">1</b>/<span id="hudTotal">10</span></div>
+      <div class="pill"><span class="tag">Очки</span> <b id="hudScore">0</b></div>
+      <div class="pill"><span class="tag">Серия</span> <b id="hudStreak">0</b> 🔥</div>
+      <div class="pill"><span class="tag">Время</span> <b id="hudTime">60:00</b></div>
+      <button class="btn ghost" id="btnSound" aria-pressed="false" title="Звук: вкл/выкл">🔊</button>
+      <button class="btn" id="btnReset" title="Начать заново">↻ Сначала</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="grid">
+
+    <!-- MAIN GAME -->
+    <section class="card" id="gameCard">
+      <div class="levelLine">
+        <div>
+          <h2 id="levelTitle">Загрузка…</h2>
+          <p class="sub" id="levelSubtitle">Подсказка появится здесь</p>
+        </div>
+        <div class="kpi">
+          <span class="badge" id="badgeTopic">Тема</span>
+          <span class="badge" id="badgeStar">⭐ 0/3</span>
+        </div>
+      </div>
+
+      <div class="progress" aria-label="Прогресс по уровню"><div id="lvlBar"></div></div>
+
+      <div class="quizBox" id="taskHost"></div>
+
+      <div class="footer">
+        <div class="small" id="footNote">Старайся отвечать внимательно — серия даёт бонусы.</div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <button class="btn ghost" id="btnHint">💡 Подсказка</button>
+          <button class="btn" id="btnNext">Дальше ➜</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SIDE PANEL -->
+    <aside class="card side">
+      <h3>Карта приключения</h3>
+      <p class="sub">Проходи уровни по порядку. Каждый уровень — это маленькая игра + вопросы.</p>
+      <div class="map" id="map"></div>
+
+      <div class="sep"></div>
+
+      <h3>Награды</h3>
+      <div class="mutedBox" id="awards">
+        Пока пусто. Но скоро появятся значки 😄
+      </div>
+
+      <div class="sep"></div>
+
+      <h3>Как играть</h3>
+      <div class="mutedBox">
+        <b>Цель:</b> набрать как можно больше очков за 60 минут.
+        <ul>
+          <li>За правильный ответ — очки ⭐</li>
+          <li>За серию правильных ответов — бонус 🔥</li>
+          <li>За 3 звезды на уровне — значок 🏅</li>
+        </ul>
+        Учителю: можно включить «Сначала», если класс хочет соревноваться заново.
+      </div>
+    </aside>
+
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  // --------------------- Utils ---------------------
+  const $ = (id) => document.getElementById(id);
+  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+
+  // Sound (simple web-audio beeps)
+  let audioEnabled = true;
+  let audioCtx = null;
+  function beep(freq=660, ms=90, type='sine', gain=0.06){
+    if(!audioEnabled) return;
+    try{
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = type;
+      o.frequency.value = freq;
+      g.gain.value = gain;
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      o.start();
+      setTimeout(() => { o.stop(); }, ms);
+    } catch(e){ /* ignore */ }
+  }
+
+  function toast(msg){
+    const t = $('toast');
+    t.innerHTML = msg;
+    t.style.display = 'block';
+    clearTimeout(toast._tm);
+    toast._tm = setTimeout(() => t.style.display = 'none', 2400);
+  }
+
+  function formatTime(sec){
+    sec = Math.max(0, Math.floor(sec));
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+  }
+
+  function shuffle(arr){
+    for(let i=arr.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [arr[i],arr[j]]=[arr[j],arr[i]];
+    }
+    return arr;
+  }
+
+  function cryptoId(){
+    return (crypto?.randomUUID?.() || ('id_'+Math.random().toString(16).slice(2)));
+  }
+
+  // --------------------- Game State ---------------------
+  const TOTAL_TIME_SEC = 60 * 60; // 60 minutes
+  let timer = TOTAL_TIME_SEC;
+  let timerId = null;
+
+  const state = {
+    levelIndex: 0,
+    score: 0,
+    streak: 0,
+    levelStars: Array(10).fill(0),
+    done: Array(10).fill(false),
+    awards: [],
+    canNext: false,
+  };
+
+  // --------------------- Level Content ---------------------
+  // Каждый уровень имеет 3 задачи (3 звезды)
+  const levels = [
+    {
+      title: 'Уровень 1. Компьютерный детектив',
+      topic: 'Устройства',
+      subtitle: 'Разберёмся, что к чему: ввод, вывод, хранение.',
+      tasks: [
+        mcq({
+          q: 'Что из этого — устройство ВВОДА?',
+          a: ['Монитор', 'Клавиатура', 'Колонки', 'Принтер'],
+          correct: 1,
+          explain: 'Клавиатура — ввод. Монитор/колонки/принтер — вывод.'
+        }),
+        match({
+          q: 'Разложи по корзинам: ВВОД и ВЫВОД',
+          leftTitle: 'ВВОД',
+          rightTitle: 'ВЫВОД',
+          items: [
+            ['Мышь','L'],['Сканер','L'],['Микрофон','L'],['Веб-камера','L'],
+            ['Проектор','R'],['Принтер','R'],['Монитор','R'],['Наушники','R']
+          ],
+          explain: 'Ввод — то, чем мы “сообщаем” компьютеру. Вывод — то, чем компьютер “показывает/говорит”.'
+        }),
+        inputPuzzle({
+          q: 'Секретный пароль: переведи слово в двоичный код (ASCII-не нужен!).',
+          prompt: 'Мы используем код: А=1, Б=2, В=3… (русская азбука без Ё). Слово: КОД',
+          answer: '11-15-5',
+          hint: 'К(11), О(15), Д(5). Пиши через дефисы.',
+          explain: 'Это не настоящий компьютерный код, а шифр-игра: считаем буквы по порядку.'
+        })
+      ]
+    },
+    {
+      title: 'Уровень 2. Алгоритмы и команды',
+      topic: 'Алгоритмы',
+      subtitle: 'Алгоритм — это точный план действий.',
+      tasks: [
+        order({
+          q: 'Собери алгоритм: «Сделать бутерброд»',
+          items: ['Положить начинку', 'Взять хлеб', 'Съесть', 'Намазать масло'],
+          correctOrder: ['Взять хлеб', 'Намазать масло', 'Положить начинку', 'Съесть'],
+          explain: 'Алгоритм важен порядком: перепутаешь — получится странно 🙂'
+        }),
+        mcq({
+          q: 'Какое правило делает алгоритм хорошим?',
+          a: ['Команды расплывчатые: “как-нибудь”', 'Команды понятные и по шагам', 'Команды только для роботов', 'Команды без начала и конца'],
+          correct: 1,
+          explain: 'Алгоритм должен быть понятным, точным и конечным.'
+        }),
+        miniRobot({
+          q: 'Проведи робота к сокровищу',
+          explain: 'Подумай: где повторение? Если шаги одинаковые — это похоже на цикл.'
+        })
+      ]
+    },
+    {
+      title: 'Уровень 3. Логика: И / ИЛИ / НЕ',
+      topic: 'Логика',
+      subtitle: 'Логика помогает принимать решения — как в играх.',
+      tasks: [
+        mcq({
+          q: 'Условие: «Пойдём гулять, если НЕ идёт дождь». Дождь идёт. Пойдём?',
+          a: ['Да', 'Нет'],
+          correct: 1,
+          explain: 'НЕ(дождь) — ложь, значит гулять не идём.'
+        }),
+        mcq({
+          q: 'Условие: «Получишь приз, если есть билет И пришёл вовремя». Билет есть, но опоздал. Приз?',
+          a: ['Получит', 'Не получит'],
+          correct: 1,
+          explain: 'Для И нужно, чтобы оба условия были верными.'
+        }),
+        mcq({
+          q: 'Условие: «Можно играть, если сделал уроки ИЛИ сегодня выходной». Уроки не сделал, но выходной. Можно?',
+          a: ['Можно', 'Нельзя'],
+          correct: 0,
+          explain: 'Для ИЛИ достаточно одного верного условия.'
+        })
+      ]
+    },
+    {
+      title: 'Уровень 4. Циклы и повторения',
+      topic: 'Циклы',
+      subtitle: 'Повторение — это когда команда выполняется несколько раз.',
+      tasks: [
+        mcq({
+          q: 'Сколько раз выполнится команда, если цикл «повтори 4 раза»?',
+          a: ['4', '3', '5', 'Пока не надоест'],
+          correct: 0,
+          explain: 'Если написано 4 раза — значит 4.'
+        }),
+        codeCheck({
+          q: 'Сколько звёздочек напечатает программа?',
+          code: 'повтори 3 раза\n  напечатай *\nконец',
+          answer: '3',
+          hint: 'Повторяем печать три раза.',
+          explain: 'Одна команда внутри цикла повторится 3 раза.'
+        }),
+        codeCheck({
+          q: 'Что получится на экране?',
+          code: 'повтори 2 раза\n  напечатай A\n  напечатай B\nконец',
+          answer: 'ABAB',
+          hint: 'Каждый круг даёт AB. Два круга — ABAB.',
+          explain: 'Команды внутри цикла идут подряд, и весь блок повторяется.'
+        })
+      ]
+    },
+    {
+      title: 'Уровень 5. Информация и её виды',
+      topic: 'Информация',
+      subtitle: 'Текст, звук, изображение, видео — всё это информация.',
+      tasks: [
+        mcq({
+          q: 'Какой вид информации: мелодия в наушниках?',
+          a: ['Текстовая', 'Графическая', 'Звуковая', 'Числовая'],
+          correct: 2,
+          explain: 'Мелодия — звуковая информация.'
+        }),
+        mcq({
+          q: 'Какая информация быстрее всего передаётся одним смайликом? 🙂',
+          a: ['Числовая', 'Графическая', 'Текстовая', 'Только звуковая'],
+          correct: 1,
+          explain: 'Смайлик — картинка, значит графическая.'
+        }),
+        inputPuzzle({
+          q: 'Угадай формат файла',
+          prompt: 'Файл называется: домашка_по_инфо.???\nЭто картинка. Какое расширение подходит лучше всего?',
+          answer: 'jpg',
+          hint: 'Очень популярный формат фотографий.',
+          explain: 'JPG/JPEG — один из самых частых форматов изображений.'
+        })
+      ]
+    },
+    {
+      title: 'Уровень 6. Таблицы и данные',
+      topic: 'Данные',
+      subtitle: 'Таблица — это строки и столбцы.',
+      tasks: [
+        mcq({
+          q: 'В таблице “строка” — это…',
+          a: ['вертикально', 'горизонтально'],
+          correct: 1,
+          explain: 'Строка — горизонтальная.'
+        }),
+        mcq({
+          q: 'А “столбец” — это…',
+          a: ['вертикально', 'горизонтально'],
+          correct: 0,
+          explain: 'Столбец — вертикальный.'
+        }),
+        tableMini({
+          q: 'Мини-таблица: найди среднее',
+          explain: 'Среднее — это сумма поделить на количество.'
+        })
+      ]
+    },
+    {
+      title: 'Уровень 7. Координаты и пиксели',
+      topic: 'Координаты',
+      subtitle: 'На экране всё состоит из точек (пикселей).',
+      tasks: [
+        coordsMini({
+          q: 'Поймай звезду на сетке',
+          explain: 'Координаты (x, y): x — вправо, y — вверх.'
+        }),
+        mcq({
+          q: 'Если x увеличился, точка поехала…',
+          a: ['влево', 'вправо', 'вниз', 'вверх'],
+          correct: 1,
+          explain: 'x — это движение вправо/влево.'
+        }),
+        mcq({
+          q: 'Если y уменьшился, точка поехала…',
+          a: ['вниз', 'вверх', 'вправо', 'никуда'],
+          correct: 0,
+          explain: 'y уменьшается — идём вниз.'
+        })
+      ]
+    },
+    {
+      title: 'Уровень 8. Интернет и безопасность',
+      topic: 'Безопасность',
+      subtitle: 'В сети важно быть осторожным и вежливым.',
+      tasks: [
+        mcq({
+          q: 'Какой пароль самый надёжный?',
+          a: ['12345', 'qwerty', 'S0f!a_2026', 'password'],
+          correct: 2,
+          explain: 'Сильный пароль: буквы + цифры + символы, не простой.'
+        }),
+        mcq({
+          q: 'Тебе написал незнакомец и просит адрес. Что делать?',
+          a: ['Сразу написать адрес', 'Сказать родителям/учителю', 'Отправить фото документов', 'Игнорировать правила'],
+          correct: 1,
+          explain: 'Личные данные — только со взрослыми. Безопасность важнее.'
+        }),
+        mcq({
+          q: 'Что такое “фишинг”?',
+          a: ['Рыбалка', 'Обманные письма/сайты, чтобы украсть данные', 'Вирус на флешке', 'Игра про интернет'],
+          correct: 1,
+          explain: 'Фишинг — когда притворяются “официальными”, чтобы выманить пароль/данные.'
+        })
+      ]
+    },
+    {
+      title: 'Уровень 9. Биты и байты',
+      topic: 'Двоичный мир',
+      subtitle: 'Компьютер всё хранит в виде 0 и 1.',
+      tasks: [
+        mcq({
+          q: 'Бит — это…',
+          a: ['0 или 1', 'картинка', 'папка', 'клавиша'],
+          correct: 0,
+          explain: 'Бит — минимальная “крошка” информации: 0 или 1.'
+        }),
+        mcq({
+          q: 'Сколько бит в 1 байте (школьный вариант)?',
+          a: ['2', '4', '8', '10'],
+          correct: 2,
+          explain: '1 байт = 8 бит.'
+        }),
+        inputPuzzle({
+          q: 'Переведи двоичное число в обычное',
+          prompt: '1010 (в двоичной системе) — это сколько в десятичной?',
+          answer: '10',
+          hint: '8 + 2 = 10',
+          explain: '1010₂ = 8 + 2 = 10.'
+        })
+      ]
+    },
+    {
+      title: 'Уровень 10. Финальный босс: Супер-микс!',
+      topic: 'Повторение',
+      subtitle: 'Собираем всё вместе. Если пройдёшь — ты ИнфоГерой!',
+      tasks: [
+        mcq({
+          q: 'Выбери лучший алгоритм для чистки зубов',
+          a: ['Сделать что-нибудь', 'Взять щётку → паста → чистить 2 минуты → прополоскать', 'Сначала спать', 'Только пасту'],
+          correct: 1,
+          explain: 'Чёткий порядок шагов — это и есть хороший алгоритм.'
+        }),
+        codeCheck({
+          q: 'Сколько раз выведется “Hi”, если цикл повторяет 5 раз?',
+          code: 'повтори 5 раз\n  напечатай Hi\nконец',
+          answer: '5',
+          hint: 'Ровно 5 раз.',
+          explain: 'Цикл повторяет блок 5 раз.'
+        }),
+        mcq({
+          q: 'Что лучше сделать, если видишь подозрительную ссылку?',
+          a: ['Нажать сразу', 'Проверить со взрослым/не открывать', 'Отправить друзьям', 'Ввести пароль'],
+          correct: 1,
+          explain: 'Подозрительные ссылки — частый способ обмана. Лучше не открывать.'
+        })
+      ]
+    },
+  ];
+
+  // --------------------- Task Builders ---------------------
+  function mcq({q,a,correct,explain}){
+    return { type:'mcq', q, a, correct, explain };
+  }
+
+  function inputPuzzle({q,prompt,answer,hint,explain}){
+    return { type:'input', q, prompt, answer, hint, explain };
+  }
+
+  function codeCheck({q,code,answer,hint,explain}){
+    return { type:'code', q, code, answer, hint, explain };
+  }
+
+  function order({q,items,correctOrder,explain}){
+    return { type:'order', q, items, correctOrder, explain };
+  }
+
+  function match({q,leftTitle,rightTitle,items,explain}){
+    return { type:'match', q, leftTitle, rightTitle, items, explain };
+  }
+
+  function miniRobot({q,explain}){
+    return { type:'robot', q, explain };
+  }
+
+  function tableMini({q,explain}){
+    return { type:'table', q, explain };
+  }
+
+  function coordsMini({q,explain}){
+    return { type:'coords', q, explain };
+  }
+
+  // --------------------- Rendering ---------------------
+  let currentTaskIndex = 0;
+  let currentAnswered = false;
+
+  function renderMap(){
+    const host = $('map');
+    host.innerHTML = '';
+    levels.forEach((lv, i) => {
+      const node = document.createElement('div');
+      node.className = 'node' + (i > state.levelIndex ? ' locked' : '') + (state.done[i] ? ' done' : '');
+      const left = document.createElement('div');
+      left.innerHTML = `<div class="title">${i+1}. ${lv.topic}</div><div class="desc">${lv.title.replace('Уровень '+(i+1)+'. ','')}</div>`;
+      const stars = document.createElement('div');
+      const s = state.levelStars[i] || 0;
+      stars.className = 'stars';
+      stars.textContent = '⭐'.repeat(s) + '☆'.repeat(3-s);
+      node.appendChild(left);
+      node.appendChild(stars);
+
+      node.addEventListener('click', () => {
+        if(i > state.levelIndex){
+          toast('🔒 Сначала пройди предыдущие уровни!');
+          beep(240, 120, 'square', 0.04);
+          return;
+        }
+        state.levelIndex = i;
+        currentTaskIndex = 0;
+        currentAnswered = false;
+        state.canNext = false;
+        renderLevel();
+      });
+
+      host.appendChild(node);
+    });
+  }
+
+  function setHud(){
+    $('hudLevel').textContent = String(state.levelIndex + 1);
+    $('hudTotal').textContent = String(levels.length);
+    $('hudScore').textContent = String(state.score);
+    $('hudStreak').textContent = String(state.streak);
+    $('hudTime').textContent = formatTime(timer);
+  }
+
+  function renderAwards(){
+    const host = $('awards');
+    if(state.awards.length === 0){
+      host.textContent = 'Пока пусто. Но скоро появятся значки 😄';
+      return;
+    }
+    host.innerHTML = state.awards.map(x => `• ${x}`).join('<br>');
+  }
+
+  function renderLevel(){
+    const lv = levels[state.levelIndex];
+    $('levelTitle').textContent = lv.title;
+    $('levelSubtitle').textContent = lv.subtitle;
+    $('badgeTopic').textContent = 'Тема: ' + lv.topic;
+
+    const s = state.levelStars[state.levelIndex] || 0;
+    $('badgeStar').textContent = `⭐ ${s}/3`;
+
+    const pct = (currentTaskIndex / lv.tasks.length) * 100;
+    $('lvlBar').style.width = `${pct}%`;
+
+    renderTask();
+    renderMap();
+    setHud();
+    renderAwards();
+  }
+
+  function lockNext(){
+    state.canNext = false;
+    $('btnNext').disabled = true;
+    $('btnNext').style.opacity = .65;
+  }
+
+  function unlockNext(){
+    state.canNext = true;
+    $('btnNext').disabled = false;
+    $('btnNext').style.opacity = 1;
+  }
+
+  function doneScreen(){
+    const wrap = document.createElement('div');
+    wrap.className = 'mini';
+    wrap.innerHTML = `
+      <h3>Уровень пройден ✅</h3>
+      <div class="sub" style="margin:0">
+        Можешь идти дальше или вернуться на карту и переиграть уровень ради 3 ⭐.
+      </div>
+    `;
+    state.done[state.levelIndex] = true;
+    renderMap();
+    return wrap;
+  }
+
+  function renderTask(){
+    const lv = levels[state.levelIndex];
+    const task = lv.tasks[currentTaskIndex];
+    const host = $('taskHost');
+    host.innerHTML = '';
+    currentAnswered = false;
+    lockNext();
+
+    if(!task){
+      host.appendChild(doneScreen());
+      unlockNext();
+      $('btnNext').textContent = (state.levelIndex === levels.length - 1) ? 'Финиш 🎉' : 'Следующий уровень ➜';
+      $('lvlBar').style.width = `100%`;
+      return;
+    }
+
+    $('btnNext').textContent = 'Дальше ➜';
+
+    const box = document.createElement('div');
+    box.className = 'q';
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    meta.textContent = `Задание ${currentTaskIndex + 1} из ${lv.tasks.length} (за него можно получить ⭐)`;
+
+    const h3 = document.createElement('h3');
+    h3.textContent = task.q;
+
+    box.appendChild(h3);
+    box.appendChild(meta);
+
+    const content = document.createElement('div');
+
+    if(task.type === 'mcq') content.appendChild(renderMCQ(task));
+    if(task.type === 'input') content.appendChild(renderInput(task));
+    if(task.type === 'code') content.appendChild(renderCode(task));
+    if(task.type === 'order') content.appendChild(renderOrder(task));
+    if(task.type === 'match') content.appendChild(renderMatch(task));
+    if(task.type === 'robot') content.appendChild(renderRobot(task));
+    if(task.type === 'table') content.appendChild(renderTable(task));
+    if(task.type === 'coords') content.appendChild(renderCoords(task));
+
+    box.appendChild(content);
+
+    const fb = document.createElement('div');
+    fb.className = 'feedback';
+    fb.id = 'feedback';
+    box.appendChild(fb);
+
+    host.appendChild(box);
+  }
+
+  function addStar(){
+    const i = state.levelIndex;
+    state.levelStars[i] = clamp((state.levelStars[i] || 0) + 1, 0, 3);
+    $('badgeStar').textContent = `⭐ ${state.levelStars[i]}/3`;
+
+    if(state.levelStars[i] === 3 && !state.awards.includes(`🏅 Уровень ${i+1}: 3 звезды`)){
+      state.awards.push(`🏅 Уровень ${i+1}: 3 звезды`);
+      toast('🏅 Отлично! 3 звезды на уровне!');
+      beep(880, 110); beep(990, 110); beep(1180, 130);
+      renderAwards();
+    }
+  }
+
+  function scoreUp(base=10){
+    state.streak += 1;
+    const bonus = Math.floor(state.streak / 3) * 2;
+    const gain = base + bonus;
+    state.score += gain;
+    setHud();
+    return {gain, bonus};
+  }
+
+  function scoreDown(){
+    state.streak = 0;
+    setHud();
+  }
+
+  function showFeedback(ok, text, explain){
+    const fb = $('feedback');
+    if(!fb) return;
+    fb.style.display = 'block';
+    const icon = ok ? '✅' : '❌';
+    const title = ok ? `<b style="color:var(--good)">Правильно!</b>` : `<b style="color:var(--bad)">Почти. Попробуй запомнить.</b>`;
+    fb.innerHTML = `${icon} ${title} ${text ? ('<br>' + escapeHtml(text)) : ''}${explain ? ('<div class="hint">' + escapeHtml(explain) + '</div>') : ''}`;
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+  }
+
+  // --------------------- Task Renderers ---------------------
+  function renderMCQ(task){
+    const wrap = document.createElement('div');
+    const answers = document.createElement('div');
+    answers.className = 'answers';
+
+    task.a.forEach((txt, idx) => {
+      const b = document.createElement('div');
+      b.className = 'ans';
+      b.innerHTML = `<div class="bubble">${String.fromCharCode(65+idx)}</div><div>${escapeHtml(txt)}</div>`;
+      b.addEventListener('click', () => {
+        if(currentAnswered) return;
+        currentAnswered = true;
+        const ok = idx === task.correct;
+        if(ok){
+          b.classList.add('correct');
+          const {gain, bonus} = scoreUp(10);
+          addStar();
+          showFeedback(true, `+${gain} очков${bonus?` (бонус серии +${bonus})`:''}`, task.explain);
+          beep(820, 100);
+          toast('⭐ Звезда получена!');
+        } else {
+          b.classList.add('wrong');
+          [...answers.children][task.correct].classList.add('correct');
+          scoreDown();
+          showFeedback(false, 'Серия сбросилась (ничего страшного).', task.explain);
+          beep(240, 140, 'square', 0.05);
+        }
+        unlockNext();
+      });
+      answers.appendChild(b);
+    });
+
+    wrap.appendChild(answers);
+    return wrap;
+  }
+
+  function normalize(s){
+    return String(s).toLowerCase().replace(/\s+/g,'').replace(/ё/g,'е');
+  }
+
+  function renderInput(task){
+    const wrap = document.createElement('div');
+    const mini = document.createElement('div');
+    mini.className = 'mini';
+    mini.innerHTML = `<div class="sub" style="margin:0 0 8px">${escapeHtml(task.prompt)}</div>`;
+
+    const row = document.createElement('div');
+    row.className = 'inputRow';
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.placeholder = 'Напиши ответ…';
+    inp.autocomplete = 'off';
+
+    const btn = document.createElement('button');
+    btn.className = 'btn';
+    btn.textContent = 'Проверить';
+
+    const hint = document.createElement('div');
+    hint.className = 'hint';
+    hint.textContent = 'Подсказка: ' + (task.hint || '—');
+    hint.style.display = 'none';
+    hint.id = 'taskHint';
+
+    btn.addEventListener('click', () => {
+      if(currentAnswered) return;
+      const val = String(inp.value || '').trim();
+      if(!val){ toast('Напиши ответ 🙂'); beep(300, 80); return; }
+      currentAnswered = true;
+      const ok = normalize(val) === normalize(task.answer);
+      if(ok){
+        const {gain, bonus} = scoreUp(12);
+        addStar();
+        showFeedback(true, `+${gain} очков${bonus?` (бонус серии +${bonus})`:''}`, task.explain);
+        beep(820, 100);
+      } else {
+        scoreDown();
+        showFeedback(false, `Правильный ответ: ${task.answer}`, task.explain);
+        beep(220, 140, 'square', 0.05);
+      }
+      unlockNext();
+    });
+
+    row.appendChild(inp);
+    row.appendChild(btn);
+    mini.appendChild(row);
+    mini.appendChild(hint);
+
+    wrap.appendChild(mini);
+    return wrap;
+  }
+
+  function renderCode(task){
+    const wrap = document.createElement('div');
+    const mini = document.createElement('div');
+    mini.className = 'mini';
+
+    const code = document.createElement('div');
+    code.className = 'code';
+    code.textContent = task.code;
+
+    const row = document.createElement('div');
+    row.className = 'inputRow';
+
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.placeholder = 'Твой ответ…';
+
+    const btn = document.createElement('button');
+    btn.className = 'btn';
+    btn.textContent = 'Проверить';
+
+    const hint = document.createElement('div');
+    hint.className = 'hint';
+    hint.textContent = 'Подсказка: ' + (task.hint || '—');
+    hint.style.display = 'none';
+    hint.id = 'taskHint';
+
+    btn.addEventListener('click', () => {
+      if(currentAnswered) return;
+      const val = String(inp.value || '').trim();
+      if(!val){ toast('Напиши ответ 🙂'); beep(300, 80); return; }
+      currentAnswered = true;
+      const ok = normalize(val) === normalize(task.answer);
+      if(ok){
+        const {gain, bonus} = scoreUp(12);
+        addStar();
+        showFeedback(true, `+${gain} очков${bonus?` (бонус серии +${bonus})`:''}`, task.explain);
+        beep(820, 100);
+      } else {
+        scoreDown();
+        showFeedback(false, `Правильный ответ: ${task.answer}`, task.explain);
+        beep(220, 140, 'square', 0.05);
+      }
+      unlockNext();
+    });
+
+    mini.appendChild(code);
+    row.appendChild(inp);
+    row.appendChild(btn);
+    mini.appendChild(row);
+    mini.appendChild(hint);
+
+    wrap.appendChild(mini);
+    return wrap;
+  }
+
+  // Drag reorder
+  function renderOrder(task){
+    const wrap = document.createElement('div');
+    const mini = document.createElement('div');
+    mini.className = 'mini';
+
+    const note = document.createElement('div');
+    note.className = 'sub';
+    note.style.margin = '0 0 10px';
+    note.textContent = 'Перетащи шаги мышкой в правильный порядок:';
+
+    const list = document.createElement('div');
+    list.className = 'list';
+
+    const arr = [...task.items].map(x => ({id: cryptoId(), text: x}));
+    shuffle(arr);
+
+    arr.forEach(item => {
+      const el = document.createElement('div');
+      el.className = 'ans';
+      el.draggable = true;
+      el.dataset.id = item.id;
+      el.innerHTML = `<div class="bubble">↕</div><div>${escapeHtml(item.text)}</div>`;
+
+      el.addEventListener('dragstart', (e) => {
+        e.dataTransfer.setData('text/plain', item.id);
+        e.dataTransfer.effectAllowed = 'move';
+      });
+      el.addEventListener('dragover', (e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; });
+      el.addEventListener('drop', (e) => {
+        e.preventDefault();
+        const draggedId = e.dataTransfer.getData('text/plain');
+        if(!draggedId || draggedId === item.id) return;
+        const draggedEl = list.querySelector(`[data-id="${draggedId}"]`);
+        const targetEl = el;
+        if(draggedEl && targetEl){
+          list.insertBefore(draggedEl, targetEl);
+          beep(520, 40, 'sine', 0.03);
+        }
+      });
+
+      list.appendChild(el);
+    });
+
+    const row = document.createElement('div');
+    row.className = 'row';
+
+    const btn = document.createElement('button');
+    btn.className = 'btn';
+    btn.textContent = 'Проверить порядок';
+
+    btn.addEventListener('click', () => {
+      if(currentAnswered) return;
+      currentAnswered = true;
+      const current = [...list.children].map(el => el.textContent.replace('↕','').trim());
+      const ok = JSON.stringify(current) === JSON.stringify(task.correctOrder);
+      if(ok){
+        const {gain, bonus} = scoreUp(14);
+        addStar();
+        showFeedback(true, `+${gain} очков${bonus?` (бонус серии +${bonus})`:''}`, task.explain);
+        beep(860, 110);
+      } else {
+        scoreDown();
+        showFeedback(false, 'Правильный порядок: ' + task.correctOrder.join(' → '), task.explain);
+        beep(220, 140, 'square', 0.05);
+      }
+      unlockNext();
+    });
+
+    mini.appendChild(note);
+    mini.appendChild(list);
+    row.appendChild(btn);
+    mini.appendChild(row);
+
+    wrap.appendChild(mini);
+    return wrap;
+  }
+
+  // Two dropzones: left/right
+  function renderMatch(task){
+    const wrap = document.createElement('div');
+    const mini = document.createElement('div');
+    mini.className = 'mini';
+
+    const note = document.createElement('div');
+    note.className = 'sub';
+    note.style.margin = '0 0 10px';
+    note.textContent = 'Перетащи слова в нужную корзину:';
+
+    const bins = document.createElement('div');
+    bins.style.display = 'grid';
+    bins.style.gridTemplateColumns = '1fr 1fr';
+    bins.style.gap = '10px';
+
+    const left = document.createElement('div');
+    const right = document.createElement('div');
+
+    left.innerHTML = `<div class="badge">${escapeHtml(task.leftTitle)}</div>`;
+    right.innerHTML = `<div class="badge">${escapeHtml(task.rightTitle)}</div>`;
+
+    const dzL = document.createElement('div');
+    dzL.className = 'dropzone';
+    dzL.dataset.bin = 'L';
+
+    const dzR = document.createElement('div');
+    dzR.className = 'dropzone';
+    dzR.dataset.bin = 'R';
+
+    [dzL, dzR].forEach(dz => {
+      dz.addEventListener('dragover', (e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; });
+      dz.addEventListener('drop', (e) => {
+        e.preventDefault();
+        const id = e.dataTransfer.getData('text/plain');
+        const chip = document.querySelector(`[data-chip-id="${id}"]`);
+        if(chip){ dz.appendChild(chip); beep(520, 40, 'sine', 0.03); }
+      });
+    });
+
+    left.appendChild(dzL);
+    right.appendChild(dzR);
+    bins.appendChild(left);
+    bins.appendChild(right);
+
+    const bank = document.createElement('div');
+    bank.className = 'dropzone';
+    bank.style.marginTop = '10px';
+    bank.innerHTML = '<span class="small">Слова:</span>';
+
+    const items = task.items.map(([text, bin]) => ({ id: cryptoId(), text, bin }));
+    shuffle(items);
+
+    items.forEach(it => {
+      const c = document.createElement('div');
+      c.className = 'chip';
+      c.draggable = true;
+      c.dataset.chipId = it.id;
+      c.dataset.correctBin = it.bin;
+      c.textContent = it.text;
+      c.addEventListener('dragstart', (e) => {
+        e.dataTransfer.setData('text/plain', it.id);
+        e.dataTransfer.effectAllowed = 'move';
+      });
+      bank.appendChild(c);
+    });
+
+    const row = document.createElement('div');
+    row.className = 'row';
+
+    const btn = document.createElement('button');
+    btn.className = 'btn';
+    btn.textContent = 'Проверить корзины';
+
+    btn.addEventListener('click', () => {
+      if(currentAnswered) return;
+      currentAnswered = true;
+
+      const chips = [...mini.querySelectorAll('.chip')];
+      let ok = true;
+      chips.forEach(ch => {
+        const parent = ch.parentElement;
+        const placedBin = parent?.dataset?.bin || 'BANK';
+        if(placedBin === 'BANK') ok = false;
+        if(placedBin !== ch.dataset.correctBin) ok = false;
+      });
+
+      if(ok){
+        const {gain, bonus} = scoreUp(16);
+        addStar();
+        showFeedback(true, `+${gain} очков${bonus?` (бонус серии +${bonus})`:''}`, task.explain);
+        beep(860, 110);
+      } else {
+        scoreDown();
+        showFeedback(false, 'Есть ошибки: часть слов не на месте (или осталась в “Слова”).', task.explain);
+        beep(220, 140, 'square', 0.05);
+      }
+      unlockNext();
+    });
+
+    mini.appendChild(note);
+    mini.appendChild(bins);
+    mini.appendChild(bank);
+    row.appendChild(btn);
+    mini.appendChild(row);
+
+    wrap.appendChild(mini);
+    return wrap;
+  }
+
+  // Mini robot grid
+  function renderRobot(task){
+    const wrap = document.createElement('div');
+    const mini = document.createElement('div');
+    mini.className = 'mini';
+
+    const info = document.createElement('div');
+    info.className = 'sub';
+    info.style.margin = '0 0 10px';
+    info.textContent = 'Кликай команды, чтобы составить путь. Робот ходит по клеткам.';
+
+    const grid = document.createElement('div');
+    grid.style.display = 'grid';
+    grid.style.gridTemplateColumns = 'repeat(6, 1fr)';
+    grid.style.gap = '6px';
+
+    const W=6,H=6;
+    const start = {x:0,y:5};
+    const goal = {x:5,y:0};
+    const rocks = new Set(['2,4','2,3','3,3','4,2']);
+
+    let robot = { ...start };
+
+    function draw(){
+      grid.innerHTML='';
+      for(let y=0;y<H;y++){
+        for(let x=0;x<W;x++){
+          const c = document.createElement('div');
+          c.style.aspectRatio='1/1';
+          c.style.borderRadius='14px';
+          c.style.border='1px solid rgba(15,95,150,.22)';
+          c.style.background='rgba(255,255,255,.85)';
+          c.style.display='grid';
+          c.style.placeItems='center';
+          c.style.fontWeight='900';
+          const key = `${x},${y}`;
+
+          if(rocks.has(key)){
+            c.style.background='rgba(8,50,74,.08)';
+            c.textContent='⛰️';
+          }
+          if(x===goal.x && y===goal.y){
+            c.style.background='rgba(111,211,255,.25)';
+            c.textContent='💎';
+          }
+          if(x===robot.x && y===robot.y){
+            c.style.background='rgba(27,134,199,.20)';
+            c.textContent='🤖';
+          }
+          grid.appendChild(c);
+        }
+      }
+    }
+
+    function step(cmd){
+      const next = { ...robot };
+      if(cmd==='U') next.y -= 1;
+      if(cmd==='D') next.y += 1;
+      if(cmd==='L') next.x -= 1;
+      if(cmd==='R') next.x += 1;
+      if(next.x<0||next.x>=W||next.y<0||next.y>=H){
+        toast('Ой! Робот упёрся в границу.');
+        beep(240,120,'square',0.05);
+        return false;
+      }
+      if(rocks.has(`${next.x},${next.y}`)){
+        toast('Тут гора ⛰️ Нельзя пройти!');
+        beep(240,120,'square',0.05);
+        return false;
+      }
+      robot = next;
+      draw();
+      return (robot.x===goal.x && robot.y===goal.y);
+    }
+
+    draw();
+
+    const cmdRow = document.createElement('div');
+    cmdRow.className='inputRow';
+
+    const cmdBank = document.createElement('div');
+    cmdBank.className='dropzone';
+    cmdBank.style.minHeight='52px';
+    cmdBank.innerHTML = '<span class="small">Твой план:</span>';
+
+    const buttons = document.createElement('div');
+    buttons.style.display='flex';
+    buttons.style.gap='8px';
+    buttons.style.flexWrap='wrap';
+
+    const cmds = [
+      {k:'U',t:'⬆️ вверх'},
+      {k:'R',t:'➡️ вправо'},
+      {k:'D',t:'⬇️ вниз'},
+      {k:'L',t:'⬅️ влево'},
+    ];
+
+    const plan = [];
+
+    cmds.forEach(c => {
+      const b = document.createElement('button');
+      b.className='btn ghost';
+      b.textContent=c.t;
+      b.addEventListener('click', () => {
+        if(currentAnswered) return;
+        plan.push(c.k);
+        const chip = document.createElement('span');
+        chip.className='chip';
+        chip.textContent=c.k;
+        chip.title='Клик — удалить';
+        chip.addEventListener('click', () => {
+          if(currentAnswered) return;
+          const idx = [...cmdBank.querySelectorAll('.chip')].indexOf(chip);
+          if(idx>=0) plan.splice(idx,1);
+          chip.remove();
+          beep(420, 40, 'sine', 0.03);
+        });
+        cmdBank.appendChild(chip);
+        beep(520, 40, 'sine', 0.03);
+      });
+      buttons.appendChild(b);
+    });
+
+    const run = document.createElement('button');
+    run.className='btn';
+    run.textContent='Запустить 🤖';
+
+    const reset = document.createElement('button');
+    reset.className='btn ghost';
+    reset.textContent='Сброс';
+
+    reset.addEventListener('click', () => {
+      if(currentAnswered) return;
+      robot = { ...start };
+      plan.length=0;
+      cmdBank.innerHTML = '<span class="small">Твой план:</span>';
+      draw();
+      beep(400, 70);
+    });
+
+    run.addEventListener('click', () => {
+      if(currentAnswered) return;
+      if(plan.length===0){ toast('Добавь команды в план 🙂'); return; }
+      robot = { ...start };
+      draw();
+      let ok = false;
+      for(const c of plan){
+        const reached = step(c);
+        if(reached){ ok = true; break; }
+      }
+
+      currentAnswered = true;
+      if(ok){
+        const {gain, bonus} = scoreUp(18);
+        addStar();
+        showFeedback(true, `+${gain} очков${bonus?` (бонус серии +${bonus})`:''}`, task.explain);
+        toast('💎 Сокровище найдено!');
+        beep(880, 120); beep(990, 120);
+      } else {
+        scoreDown();
+        showFeedback(false, 'Робот не дошёл до сокровища. Подумай, где повторяются шаги.', task.explain);
+        beep(220, 140, 'square', 0.05);
+      }
+      unlockNext();
+    });
+
+    cmdRow.appendChild(run);
+    cmdRow.appendChild(reset);
+
+    mini.appendChild(info);
+    mini.appendChild(grid);
+    mini.appendChild(document.createElement('div')).style.height='10px';
+    mini.appendChild(buttons);
+    mini.appendChild(cmdBank);
+    mini.appendChild(cmdRow);
+
+    wrap.appendChild(mini);
+    return wrap;
+  }
+
+  function renderTable(task){
+    const wrap = document.createElement('div');
+    const mini = document.createElement('div');
+    mini.className = 'mini';
+
+    const text = document.createElement('div');
+    text.className='sub';
+    text.style.margin='0 0 10px';
+    text.textContent = 'Оценки по информатике за 3 дня: 4, 5, 3. Найди среднее (можно с десятичной точкой).';
+
+    const row = document.createElement('div');
+    row.className='inputRow';
+
+    const inp = document.createElement('input');
+    inp.type='text';
+    inp.placeholder='Среднее…';
+
+    const btn = document.createElement('button');
+    btn.className='btn';
+    btn.textContent='Проверить';
+
+    const hint = document.createElement('div');
+    hint.className='hint';
+    hint.textContent='Подсказка: (4+5+3)/3';
+    hint.style.display='none';
+    hint.id='taskHint';
+
+    btn.addEventListener('click', () => {
+      if(currentAnswered) return;
+      const val = String(inp.value||'').replace(',', '.').trim();
+      if(!val){ toast('Напиши число 🙂'); return; }
+      currentAnswered = true;
+      const ok = Math.abs(Number(val) - 4) < 1e-9;
+      if(ok){
+        const {gain, bonus} = scoreUp(14);
+        addStar();
+        showFeedback(true, `+${gain} очков${bonus?` (бонус серии +${bonus})`:''}`, task.explain);
+        beep(820, 100);
+      } else {
+        scoreDown();
+        showFeedback(false, 'Правильный ответ: 4', task.explain);
+        beep(220, 140, 'square', 0.05);
+      }
+      unlockNext();
+    });
+
+    mini.appendChild(text);
+    row.appendChild(inp);
+    row.appendChild(btn);
+    mini.appendChild(row);
+    mini.appendChild(hint);
+
+    wrap.appendChild(mini);
+    return wrap;
+  }
+
+  function renderCoords(task){
+    const wrap = document.createElement('div');
+    const mini = document.createElement('div');
+    mini.className='mini';
+
+    const text = document.createElement('div');
+    text.className='sub';
+    text.style.margin='0 0 10px';
+    text.textContent = 'Выбери координаты звезды ⭐. Сетка от 1 до 5.';
+
+    const grid = document.createElement('div');
+    grid.style.display='grid';
+    grid.style.gridTemplateColumns='repeat(5, 1fr)';
+    grid.style.gap='6px';
+
+    const target = {x:3, y:4}; // 1..5
+    let picked = null;
+
+    for(let y=5;y>=1;y--){
+      for(let x=1;x<=5;x++){
+        const cell = document.createElement('button');
+        cell.className='btn ghost';
+        cell.style.padding='10px 0';
+        cell.style.borderRadius='14px';
+        cell.style.boxShadow='none';
+        cell.style.fontWeight='900';
+        cell.textContent = `${x},${y}`;
+        cell.addEventListener('click', () => {
+          if(currentAnswered) return;
+          picked = {x,y};
+          [...grid.children].forEach(c => c.style.outline='none');
+          cell.style.outline='3px solid rgba(27,134,199,.5)';
+          beep(520, 40, 'sine', 0.03);
+        });
+        grid.appendChild(cell);
+      }
+    }
+
+    const btn = document.createElement('button');
+    btn.className='btn';
+    btn.textContent='Поймать ⭐';
+
+    btn.addEventListener('click', () => {
+      if(currentAnswered) return;
+      if(!picked){ toast('Сначала выбери клетку 🙂'); return; }
+      currentAnswered = true;
+      const ok = picked.x===target.x && picked.y===target.y;
+      if(ok){
+        const {gain, bonus} = scoreUp(16);
+        addStar();
+        showFeedback(true, `+${gain} очков${bonus?` (бонус серии +${bonus})`:''}`, task.explain);
+        toast('⭐ Поймана!');
+        beep(880, 110);
+      } else {
+        scoreDown();
+        showFeedback(false, 'Звезда была в (3,4)', task.explain);
+        beep(220, 140, 'square', 0.05);
+      }
+      unlockNext();
+    });
+
+    mini.appendChild(text);
+    mini.appendChild(grid);
+    mini.appendChild(document.createElement('div')).style.height='10px';
+    mini.appendChild(btn);
+
+    wrap.appendChild(mini);
+    return wrap;
+  }
+
+  // --------------------- Buttons / Flow ---------------------
+  $('btnNext').addEventListener('click', () => {
+    if(!state.canNext) { toast('Сначала реши задание 🙂'); return; }
+    const lv = levels[state.levelIndex];
+    currentTaskIndex += 1;
+
+    if(currentTaskIndex > lv.tasks.length){
+      currentTaskIndex = lv.tasks.length;
+    }
+    renderLevel();
+
+    // if level finished and pressed next -> move to next level
+    if(currentTaskIndex === lv.tasks.length){
+      // (done screen is shown when task becomes undefined after next)
+    }
+    if(currentTaskIndex > lv.tasks.length) currentTaskIndex = lv.tasks.length;
+  });
+
+  // smarter next: if we are on done screen (no task), go to next level
+  const realNext = () => {
+    const lv = levels[state.levelIndex];
+    const task = lv.tasks[currentTaskIndex];
+    if(task){
+      currentTaskIndex++;
+      renderLevel();
+      return;
+    }
+    // on done screen
+    if(state.levelIndex < levels.length - 1){
+      state.levelIndex++;
+      currentTaskIndex = 0;
+      renderLevel();
+      toast('🚀 Новый уровень!');
+      beep(700, 80);
+    } else {
+      toast('🎉 Ты прошёл(ла) весь квест!');
+      beep(1000, 120); beep(1200, 160);
+    }
+  };
+
+  $('btnNext').addEventListener('click', () => {
+    if(!state.canNext) return;
+    realNext();
+  }, { once:false });
+
+  $('btnHint').addEventListener('click', () => {
+    const hint = document.getElementById('taskHint');
+    if(hint){
+      hint.style.display = (hint.style.display === 'none') ? 'block' : 'none';
+      beep(500, 50);
+    } else {
+      toast('Подсказка: внимательно перечитай условие 🙂');
+      beep(500, 50);
+    }
+  });
+
+  $('btnSound').addEventListener('click', () => {
+    audioEnabled = !audioEnabled;
+    $('btnSound').textContent = audioEnabled ? '🔊' : '🔇';
+    $('btnSound').setAttribute('aria-pressed', String(!audioEnabled));
+    toast(audioEnabled ? 'Звук включён' : 'Звук выключен');
+    if(audioEnabled) beep(740, 70);
+  });
+
+  $('btnReset').addEventListener('click', () => {
+    timer = TOTAL_TIME_SEC;
+    state.levelIndex = 0;
+    state.score = 0;
+    state.streak = 0;
+    state.levelStars = Array(levels.length).fill(0);
+    state.done = Array(levels.length).fill(false);
+    state.awards = [];
+    currentTaskIndex = 0;
+    currentAnswered = false;
+    renderLevel();
+    toast('Начали заново! 🚀');
+    beep(620, 80);
+  });
+
+  // Timer
+  function startTimer(){
+    if(timerId) clearInterval(timerId);
+    timerId = setInterval(() => {
+      timer--;
+      setHud();
+      if(timer <= 0){
+        clearInterval(timerId);
+        timer = 0;
+        toast(`<b>Время вышло!</b> Итог: <b>${state.score}</b> очков ⭐`);
+        beep(240, 180, 'square', 0.06);
+        // lock gameplay
+        $('btnNext').disabled = true;
+        $('btnHint').disabled = true;
+        $('btnNext').style.opacity = .6;
+        $('btnHint').style.opacity = .6;
+      }
+    }, 1000);
+  }
+
+  // init
+  renderMap();
+  renderLevel();
+  startTimer();
+})();
+</script>
+</body>
+</html>
+
